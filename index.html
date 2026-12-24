@@ -679,7 +679,7 @@ function xset(bk,s,ref,val){
  if(bk.hf){for(const e of bk.hf.setCellContents({sheet:s.id,row:c.r-1,col:c.c-1},val)){if(!e.address)continue;const t=bk.sheets.find(z=>z.id===e.address.sheet),r2=xcl(e.address.col+1)+(e.address.row+1),q=t&&t.sh.cells[r2];if(!q||!q.f||q.st)continue;const nv=e.newValue;q.v=nv&&typeof nv==="object"?{err:nv.value}:(nv===undefined?null:nv);T.push([t,r2])}}
  return T}
 
-function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1011;border:1px solid #c9a15a;color:#f1d9a8;padding:11px 20px;border-radius:8px;font-family:inherit;z-index:99;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:90vw";document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+function toast(t){const d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1b1011;border:1px solid #c9a15a;color:#f1d9a8;padding:11px 20px;border-radius:8px;font-family:inherit;z-index:10001;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:90vw";document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
 async function xview(f,o){
  const fb=o.querySelector("#fb"),bar=o.querySelector("#ex"),shb=o.querySelector("#sh");
  let bk;try{bk=await xread(await f.blob.arrayBuffer())}catch(e){fb.innerHTML='<p style="margin:auto;color:#b91c1c">Skedari nuk u lexua: '+esc(e.message||e)+"</p>";return}
@@ -2510,9 +2510,9 @@ const nowYear=()=>{const d=new Date(),y=d.getMonth()>=7?d.getFullYear():d.getFul
 function open(){
  if(!can())return;let sem="I",year=nowYear(),weeks="",rows=[],other=null,file=null,run=0,X=null;
  const o=document.createElement("div");o.className="ov";
- o.innerHTML=`<div class="dlg" style="max-width:1100px;width:96vw;max-height:90vh;overflow:auto"><b>Orët e planifikuara, të mbajtura dhe të pambajtura</b><div class="row"><label>Viti <input data-y value="${year}" style="width:100px"></label><select class="btn" style="width:auto"><option value="I">Gjysmëvjetori I</option><option value="II">Gjysmëvjetori II</option></select><label>Javë mësimi <input type="number" min="0" max="30" step="0.1" data-w style="width:80px"></label><label class="btn">Ngarko Excel-in e Klasës sime<input type="file" accept=".xlsx,.xlsm" hidden></label></div><input type="password" data-p placeholder="Fjalëkalimi i Excel-it (nëse ka)" autocomplete="off"><p class="mu" data-f></p><div data-b style="overflow-x:auto"></div><div class="row"><button class="btn" data-a>+ Shto lëndë</button><label>Orë gjithsej sipas shkollës <input type="number" min="0" data-z style="width:80px"></label><span class="mu" data-m></span></div><div class="row"><label>Klasa <input data-k style="width:80px"></label><label>Kujdestari <input data-n style="width:180px"></label><button class="btn p" data-r>Shkarko raportin e orëve</button></div><div class="row"><button class="btn" data-s>Ruaj</button><button class="btn p" data-d disabled>Shkarko Excel-in e plotësuar</button><button class="btn" data-x>Mbyll</button></div></div>`;
+ o.innerHTML=`<div class="dlg" style="max-width:1100px;width:96vw;max-height:90vh;overflow:auto"><b>Orët e planifikuara, të mbajtura dhe të pambajtura</b><div class="row"><label>Viti <input data-y value="${year}" style="width:100px"></label><select class="btn" style="width:auto"><option value="I">Gjysmëvjetori I</option><option value="II">Gjysmëvjetori II</option></select><label>Javë mësimi <input type="number" min="0" max="30" step="0.1" data-w style="width:80px"></label><label class="btn">Ngarko Excel-in e Klasës sime<input type="file" accept=".xlsx,.xlsm" hidden></label></div><input type="password" data-p placeholder="Fjalëkalimi i Excel-it (nëse ka)" autocomplete="new-password"><p class="mu" data-f></p><div data-b style="overflow-x:auto"></div><div class="row"><button class="btn" data-a>+ Shto lëndë</button><label>Orë gjithsej sipas shkollës <input type="number" min="0" data-z style="width:80px"></label><span class="mu" data-m></span></div><div class="row"><label>Klasa <input data-k style="width:80px"></label><label>Kujdestari <input data-n style="width:180px"></label><button class="btn p" data-r>Shkarko raportin e orëve</button></div><div class="row"><button class="btn" data-s>Ruaj</button><button class="btn p" data-d>Shkarko Excel-in e plotësuar</button><button class="btn" data-x>Mbyll</button></div></div>`;
  document.body.appendChild(o);
- const $q=s=>o.querySelector(s),B=$q("[data-b]"),W=$q("[data-w]"),err=e=>toast("Gabim: "+(e.message||e));
+ const $q=s=>o.querySelector(s),B=$q("[data-b]"),W=$q("[data-w]"),err=e=>{const m="Gabim: "+(e.message||e),f=$q("[data-f]");f.textContent=m;f.style.color="#ff8a80";toast(m)};
  /* javët mund të jenë me presje (15.8): totali rrumbullakohet një herë dhe ndahet sipas mbetjes më të madhe, që shuma të dalë e saktë */
  const plan=r=>{const w=+weeks||0,L=rows.filter(q=>q.on),i=L.indexOf(r);if(i<0)return 0;if(r.p!=null)return r.p;
   const v=L.map(q=>Math.round(q.h*w*1000)/1000),n=v.map(Math.floor);let left=Math.round(v.reduce((a,b)=>a+b,0))-n.reduce((a,b)=>a+b,0);
@@ -2541,6 +2541,10 @@ function open(){
     const L=[];let tot=0;for(let r=r0+1;r<=s.sh.R;r++){const n=String((c[at(0,r)]||{}).v||"").trim();if(nz(n)==="gjithsej"){tot=r;break}if(n)L.push({n,r,k:(c[at(2,r)]||{}).v})}
     return {bk,s,at,L,tot}}}
   throw new Error("Nuk u gjet tabela “Lëndët / Planifikuara” në këtë Excel.")}
+ const addCell=(x,ref)=>{const [,col,n]=ref.match(/^([A-Z]+)(\d+)$/),num=c=>[...c].reduce((t,l)=>t*26+l.charCodeAt(0)-64,0),re=new RegExp('<row\\b[^>]*?\\br="'+n+'"[^>]*?(?:/>|>[\\s\\S]*?</row>)'),m=x.match(re);
+  if(!m)throw new Error("Excel-i nuk ka rreshtin "+n+".");
+  let row=m[0].endsWith("/>")?m[0].slice(0,-2)+"></row>":m[0];const next=[...row.matchAll(/<c\b[^>]*?\br="([A-Z]+)\d+"/g)].find(q=>num(q[1])>num(col)),at=next?next.index:row.length-6;
+  row=row.slice(0,at)+'<c r="'+ref+'"/>'+row.slice(at);return x.replace(re,()=>row)};
  const kv=(y,s)=>"oret_"+y+"_"+s;
  async function load(){const me=++run;await libsReady;
   const [sv,ot]=await Promise.all([kget(kv(year,sem)),kget(kv(year,sem==="I"?"II":"I"))]);if(me!==run)return;other=ot||null;
@@ -2557,13 +2561,19 @@ function open(){
   rows=[...all].map(([k,n])=>{const d=info(n),q=sv&&sv.rows[k],r={k,n:d.f==="Lëndë të tjera"||d.f==="Mësimi me zgjedhje"?n:d.n,f:d.f,on:on.has(k),h:q?q[2]:(other&&other.rows[k]?other.rows[k][2]:orar[k]?orar[k][0]:d.h),u:q?q[0]-q[1]:0,p:q&&q[4]!=null?q[4]:null,off:off.has(k),man:add.some(a=>key(a)===k)},l=X&&X.L.find(l=>key(l.n)===k);
    if(!q&&l&&typeof l.k==="number"&&weeks)r.u=Math.max(0,r.h*weeks-l.k);return r});
   const zero=rows.filter(r=>r.on&&!r.h).map(r=>r.n);
-  $q("[data-f]").textContent=(X?"Excel: "+file.name+". ":"Ngarko Excel-in që lëndët të merren prej tij. ")+(zero.length?"Shkruaj orët/javë për: "+zero.join(", "):"");$q("[data-d]").disabled=!X;draw()}
+  $q("[data-f]").style.color="";$q("[data-f]").textContent=(X?"Excel: "+file.name+". ":"Ngarko Excel-in që lëndët të merren prej tij. ")+(zero.length?"Shkruaj orët/javë për: "+zero.join(", "):"");draw()}
  const data=()=>({weeks:+weeks||0,total:+$q("[data-z]").value||0,off:rows.filter(r=>r.off).map(r=>r.k),add:rows.filter(r=>r.man).map(r=>r.n),rows:Object.fromEntries(rows.filter(r=>r.on).map(r=>[r.k,[plan(r),held(r),r.h,r.n,r.p]]))});
  const save=async()=>{const o2=(await kget("oret_orar"))||{};rows.filter(r=>r.on).forEach(r=>o2[r.k]=[r.h,r.n]);await kset("oret_orar",o2);await kset(kv(year,sem),data())};
+ /* leximi bëhet te zgjedhja e skedarit dhe përsëritet kur ndryshon fjalëkalimi */
+ let reading=null,tries=0;
+ const pick=()=>{const me=++tries;X=null;$q("[data-f]").style.color="";$q("[data-f]").textContent="Po lexohet Excel-i…";
+  return reading=readXl().then(async v=>{if(me!==tries)return reading;X=v;await load()}).catch(x=>{if(me!==tries)return reading;X=null;err(x)})};
  async function download(){
+  if(!file){err(new Error("Së pari ngarko Excel-in e Klasës sime."));return}
+  await reading;if(!X)await pick();if(!X)return;
   if(!+weeks){toast("Shkruaj numrin e javëve.");return}
   const {bk,s,at,tot}=X;let x=await bk.z.file(s.path).async("string");const T=[0,0,0];
-  const set=(ref,v,f)=>{if(!new RegExp('<c r="'+ref+'"').test(x))throw new Error("Excel-i nuk ka qelizën "+ref);x=xpatch(x,ref,v,f)};
+  const set=(ref,v,f)=>{if(!new RegExp('<c r="'+ref+'"[\\s/>]').test(x))x=addCell(x,ref);x=xpatch(x,ref,v,f)};
   X.L.forEach(l=>{const r=rows.find(q=>q.k===key(l.n));if(!r.on){set(at(1,l.r),"",0);set(at(2,l.r),"",0);set(at(3,l.r),0,1);return}const p=plan(r),m=held(r);[p,m,p-m].forEach((v,k)=>T[k]+=v);set(at(1,l.r),p,0);set(at(2,l.r),m,0);set(at(3,l.r),p-m,1)});
   if(tot)T.forEach((v,k)=>set(at(k+1,tot),v,1));
   bk.z.file(s.path,x);
@@ -2604,7 +2614,8 @@ function open(){
   await dl({name:`Raporti_i_oreve_${year}_Gj_${sem}.xlsx`,blob:new Blob([await wb.xlsx.writeBuffer()],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})})}
  $q("[data-a]").onclick=async()=>{const n=String(await ask("Emri i lëndës së re",0,"Shto")||"").trim();if(!n)return;const r=rows.find(q=>q.k===key(n));
   if(r){r.on=true;r.off=false;r.man=true}else rows.push({k:key(n),n,f:info(n).f,on:true,off:false,man:true,h:info(n).h,u:0,p:null});draw()};
- $q("input[type=file]").onchange=async e=>{file=e.target.files[0];if(!file)return;try{X=await readXl();await load()}catch(x){X=null;$q("[data-d]").disabled=true;err(x)}};
+ $q("input[type=file]").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;file=f;pick()};
+ $q("[data-p]").onchange=()=>{if(file&&!X)pick()};
  $q("[data-s]").onclick=()=>save().then(()=>toast("✓ U ruajt"),err);
  $q("[data-d]").onclick=()=>download().catch(err);
  $q("[data-x]").onclick=()=>o.remove();
